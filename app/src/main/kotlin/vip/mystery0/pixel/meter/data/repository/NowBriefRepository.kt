@@ -26,6 +26,7 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import com.kakao.taxi.brief.readDayContext
+import com.kakao.taxi.brief.readEnergyScore
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.coroutines.resume
@@ -296,6 +297,26 @@ class NowBriefRepository(
         }
     }
 
+    /** Background refresh: weather, calendar and health only, so it never spends Gemini quota. */
+    suspend fun refreshWidget() {
+        val weather = fetchWeather()
+        // Offline: keep what the widget already shows.
+        if (weather.isAvailable) publishWidget(weather)
+    }
+
+    private suspend fun publishWidget(weather: WeatherData) {
+            val day = context.readDayContext()
+            val temperature = weather.temperature.takeIf { weather.isAvailable }
+            val energy = context.readEnergyScore()
+            com.kakao.taxi.widget.BriefWidget.save(
+                context,
+                temperature?.let { "${weather.icon} ${it.toInt()}°  ${weather.cityName}" }.orEmpty() + (energy?.let { "  ⚡ $it" } ?: ""),
+                com.kakao.taxi.brief.situationalAlerts(temperature, day).firstOrNull()
+                    ?: day.events?.firstOrNull()?.let { "📅 ${it.time} ${it.title}" }
+                    ?: if (day.events == null) "แตะเพื่อดูสรุปวันนี้" else "📅 ไม่มีนัดที่เหลือวันนี้",
+            )
+    }
+
     private suspend fun loadAll() {
         _briefState.value = _briefState.value.copy(isLoading = true, error = null)
         try {
@@ -310,6 +331,7 @@ class NowBriefRepository(
                 isLoading   = false,
                 lastUpdated = System.currentTimeMillis()
             )
+            publishWidget(weather)
         } catch (e: Exception) {
             Log.e(TAG, "refreshAll error", e)
             _briefState.value = _briefState.value.copy(
@@ -382,7 +404,7 @@ Respond ONLY with valid JSON (no markdown):
                     title  = data.optString("musicTitle", current.summary.music?.title ?: "Lovely Day"),
                     artist = data.optString("musicArtist", current.summary.music?.artist ?: "Bill Withers"),
                     mood   = moodTags.joinToString(" · "),
-                    reason = data.optString("musicReason", "Perfect for now")
+                    reason = data.optString("musicReason", "เหมาะกับตอนนี้")
                 )
             )
             _briefState.value = current.copy(summary = newSummary)
@@ -565,7 +587,8 @@ Respond ONLY with valid JSON (no markdown):
                       "latitude=$lat&longitude=$lon" +
                       "&current=is_day,temperature_2m,relative_humidity_2m,apparent_temperature," +
                       "weather_code,wind_speed_10m,precipitation_probability,uv_index,visibility" +
-                      "&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1"
+                      "&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1" +
+                      "&hourly=precipitation_probability&forecast_hours=24"
             val json    = JSONObject(httpGet(url))
             val current = json.getJSONObject("current")
             val daily   = json.getJSONObject("daily")
@@ -593,6 +616,13 @@ Respond ONLY with valid JSON (no markdown):
                 aqiLabel = label; aqiEmoji = emoji
             } catch (e: Exception) {
                 Log.w(TAG, "AQI fetch failed (non-critical): ${e.message}")
+            }
+
+            json.optJSONObject("hourly")?.let { h ->
+                val times = h.getJSONArray("time")
+                val rain = h.getJSONArray("precipitation_probability")
+                com.kakao.taxi.brief.RainForecast.hours =
+                    (0 until times.length()).associate { times.getString(it) to rain.optInt(it, 0) }
             }
 
             WeatherData(
@@ -1121,11 +1151,11 @@ Respond ONLY with a valid JSON object (no markdown, no backticks). Fill EVERY fi
             Log.e(TAG, "fetchGeminiSummary error", e)
             val hour = Calendar.getInstance(TimeZone.getTimeZone("Asia/Bangkok")).get(Calendar.HOUR_OF_DAY)
             val fallbackMusic = when {
-                hour < 6  -> MusicRecommendation("Clair de Lune", "Claude Debussy", "Peaceful · Calm", reason = "Perfect for late nights")
-                hour < 12 -> MusicRecommendation("Here Comes the Sun", "The Beatles", "Uplifting · Morning", reason = "A sunny start to the day")
-                hour < 17 -> MusicRecommendation("Lovely Day", "Bill Withers", "Happy · Bright", reason = "Keep your afternoon bright")
-                hour < 21 -> MusicRecommendation("Golden Hour", "JVKE", "Warm · Evening", reason = "Wind down with warm vibes")
-                else      -> MusicRecommendation("Night Owl", "Galimatias", "Mellow · Night", reason = "Ease into a restful night")
+                hour < 6  -> MusicRecommendation("Clair de Lune", "Claude Debussy", "Peaceful · Calm", reason = "เหมาะกับช่วงดึก")
+                hour < 12 -> MusicRecommendation("Here Comes the Sun", "The Beatles", "Uplifting · Morning", reason = "เริ่มวันแบบสดใส")
+                hour < 17 -> MusicRecommendation("Lovely Day", "Bill Withers", "Happy · Bright", reason = "เติมความสดชื่นยามบ่าย")
+                hour < 21 -> MusicRecommendation("Golden Hour", "JVKE", "Warm · Evening", reason = "ผ่อนคลายยามเย็น")
+                else      -> MusicRecommendation("Night Owl", "Galimatias", "Mellow · Night", reason = "พักผ่อนสบาย ๆ ก่อนนอน")
             }
             val weatherLine = "ตอนนี้อุณหภูมิ ${weather.temperature.toInt()}°C ที่ ${weather.cityName}"
             val adviceLine = when {
@@ -1147,8 +1177,8 @@ Respond ONLY with a valid JSON object (no markdown, no backticks). Fill EVERY fi
                 daySummary     = "นี่คือสรุปของวันนี้ ดูสภาพอากาศและดูแลตัวเองด้วยนะ",
                 newsSummary    = newsSummaryFallback,
                 quote          = getNextQuote(),
-                tips           = listOf("Start your day with a glass of water.", "Take short breaks to recharge.", "Focus on one task at a time."),
-                tip            = "Stay hydrated and take breaks.",
+                tips           = listOf("เริ่มวันด้วยน้ำสักแก้ว", "พักสั้น ๆ เติมพลังบ้าง", "โฟกัสทีละเรื่อง"),
+                tip            = "ดื่มน้ำและพักสายตาบ้าง",
                 musicMood      = "calm",
                 music          = fallbackMusic
             )

@@ -31,7 +31,7 @@ val HEALTH_PERMISSIONS = setOf(
 data class Event(val time: String, val title: String)
 
 /** null means "no permission or couldn't read", which is different from empty or zero. */
-data class DayContext(val events: List<Event>?, val steps: Long?, val sleep: Duration?) {
+data class DayContext(val events: List<Event>?, val steps: Long?, val sleep: Duration?, val tomorrow: List<Event>? = null) {
     fun toPrompt(): String {
         val schedule = when {
             events == null -> "unknown"
@@ -39,18 +39,19 @@ data class DayContext(val events: List<Event>?, val steps: Long?, val sleep: Dur
             else -> events.take(8).joinToString("; ") { "${it.time} ${it.title}" }
         }
         val slept = sleep?.let { "${it.toHours()}h ${it.toMinutes() % 60}m" } ?: "unknown"
-        return "Schedule today: $schedule\nSteps today: ${steps ?: "unknown"}\nSleep last night: $slept"
+        val next = tomorrow?.take(5)?.joinToString("; ") { "${it.time} ${it.title}" }?.ifEmpty { "no events" } ?: "unknown"
+        return "Schedule today: $schedule\nSchedule tomorrow: $next\nSteps today: ${steps ?: "unknown"}\nSleep last night: $slept"
     }
 }
 
 fun Context.canReadCalendar() =
     checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
 
-private fun Context.todayEvents(): List<Event>? {
+private fun Context.eventsOn(offset: Long): List<Event>? {
     if (!canReadCalendar()) return null
     return try {
         // By-day query (Julian day) expands recurrences and handles all-day events correctly.
-        val day = LocalDate.now(BANGKOK).toEpochDay() + 2440588
+        val day = LocalDate.now(BANGKOK).toEpochDay() + offset + 2440588
         val uri = Instances.CONTENT_BY_DAY_URI.buildUpon().also {
             ContentUris.appendId(it, day)
             ContentUris.appendId(it, day)
@@ -102,5 +103,5 @@ suspend fun Context.readDayContext(): DayContext = withContext(Dispatchers.IO) {
             throw e
         } catch (e: Exception) { }
     }
-    DayContext(todayEvents(), steps, sleep)
+    DayContext(eventsOn(0), steps, sleep, eventsOn(1))
 }

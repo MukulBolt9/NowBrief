@@ -35,6 +35,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -108,11 +109,11 @@ fun BriefHomeScreen(
         music = MusicState.Loading
         music = try {
             spotify.pickFor(period)?.let(MusicState::Picked)
-                ?: MusicState.Message("Nothing to suggest yet. Play something on Spotify first.")
+                ?: MusicState.Message("ยังไม่มีเพลงแนะนำ ลองเล่นเพลงใน Spotify ก่อน")
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            MusicState.Message(e.message ?: "Couldn't reach Spotify")
+            MusicState.Message(e.message ?: "เชื่อมต่อ Spotify ไม่ได้")
         }
     }
 
@@ -159,11 +160,11 @@ fun BriefHomeScreen(
                             }
                         } else {
                             IconButton(onClick = { onRefresh(); musicRequest++ }) {
-                                Icon(Icons.Filled.Refresh, "Refresh")
+                                Icon(Icons.Filled.Refresh, "รีเฟรช")
                             }
                         }
                         if (!locked) IconButton(onClick = onOpenSettings) {
-                            Icon(Icons.Filled.Settings, "Settings")
+                            Icon(Icons.Filled.Settings, "ตั้งค่า")
                         }
                     }
 
@@ -186,29 +187,39 @@ fun BriefHomeScreen(
                             )
                         }
                         Text(
-                            today.format(DateTimeFormatter.ofPattern("EEEE, MMMM d")),
+                            today.format(DateTimeFormatter.ofPattern("EEEEที่ d MMMM", java.util.Locale("th", "TH"))),
                             fontSize = 16.sp,
                             color = ink.copy(alpha = 0.7f),
                         )
                     }
 
-                    state.error?.let { GlassCard(style.isLight) { Text("Couldn't refresh: $it", fontSize = 14.sp) } }
+                    state.error?.let { GlassCard(style.isLight) { Text("รีเฟรชไม่สำเร็จ: $it", fontSize = 14.sp) } }
 
-                    // 2) Weather
-                    WeatherCard(state.weather, state.isLoading, style.isLight) { onOpenDetails(1) }
+                    AlertCards(state.weather.temperature.takeIf { state.weather.isAvailable }, style.isLight, state.lastUpdated)
 
-                    // 3) Music
-                    MusicPickCard(
+                    EnergyCard(style.isLight, state.lastUpdated)
+
+                    // Card order follows the time of day; late at night "today" is already the new day.
+                    val hour = java.time.LocalTime.now(com.kakao.taxi.brief.BANGKOK).hour
+                    val showTomorrow = hour >= 18
+                    val order = when (period) {
+                        DayPeriod.MORNING -> listOf("weather", "calendar", "health", "summary", "music")
+                        DayPeriod.AFTERNOON -> listOf("calendar", "weather", "summary", "health", "music")
+                        else -> listOf("health", "calendar", "summary", "weather", "music")
+                    }
+                    order.forEach { card ->
+                        key(card) {
+                            when (card) {
+                                "weather" -> WeatherCard(state.weather, state.isLoading, style.isLight) { onOpenDetails(1) }
+                                "music" -> MusicPickCard(
                         connected = connected,
                         spotify = music,
                         suggestion = state.summary.music,
                         isLight = style.isLight,
                     )
-
-                    DayCards(style.isLight, state.lastUpdated, onRefresh)
-
-                    // 4) AI summary and news
-                    SummaryNewsCard(
+                                "calendar" -> DayCards(style.isLight, state.lastUpdated, onRefresh, health = false, showTomorrow = showTomorrow)
+                                "health" -> DayCards(style.isLight, state.lastUpdated, onRefresh, health = true)
+                                "summary" -> SummaryNewsCard(
                         summary = state.summary,
                         news = state.news,
                         hasGeminiKey = settings.geminiApiKey.isNotBlank(),
@@ -216,6 +227,9 @@ fun BriefHomeScreen(
                         onOpenSummary = { onOpenDetails(0) },
                         onOpenNews = { onOpenDetails(2) },
                     )
+                            }
+                        }
+                    }
 
                     Spacer(Modifier.height(16.dp))
                 }

@@ -24,7 +24,13 @@ import com.kakao.taxi.brief.*
 private const val STEP_GOAL = 6000
 
 @Composable
-fun DayCards(isLight: Boolean, refreshKey: Long, onPermissionGranted: () -> Unit) {
+fun DayCards(
+    isLight: Boolean,
+    refreshKey: Long,
+    onPermissionGranted: () -> Unit,
+    health: Boolean,
+    showTomorrow: Boolean = false,
+) {
     val context = LocalContext.current
     var tick by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { tick++ }
@@ -53,9 +59,10 @@ fun DayCards(isLight: Boolean, refreshKey: Long, onPermissionGranted: () -> Unit
         if (granted.isNotEmpty()) onPermissionGranted()
     }
 
-    GlassCard(isLight) {
-        Title("ตารางนัดหมาย")
-        val events = data?.events
+    if (!health) GlassCard(isLight) {
+        val label = if (showTomorrow) "พรุ่งนี้" else "วันนี้"
+        Title("ตารางนัดหมาย$label")
+        val events = if (showTomorrow) data?.tomorrow else data?.events
         when {
             !context.canReadCalendar() -> TextButton(onClick = {
                 if (calendarDenied) context.startActivity(
@@ -64,7 +71,7 @@ fun DayCards(isLight: Boolean, refreshKey: Long, onPermissionGranted: () -> Unit
             }) { Text(if (calendarDenied) "เปิดสิทธิ์ในการตั้งค่า" else "อนุญาตให้อ่านปฏิทิน") }
             data == null -> Text("กำลังโหลด…")
             events == null -> Text("อ่านปฏิทินไม่ได้")
-            events.isEmpty() -> Text("ไม่มีตารางนัดหมายวันนี้")
+            events.isEmpty() -> Text("ไม่มีตารางนัดหมาย$label")
             else -> events.take(3).forEach {
                 Row(Modifier.padding(vertical = 4.dp)) {
                     Text(it.time, Modifier.width(64.dp), fontWeight = FontWeight.SemiBold)
@@ -74,7 +81,7 @@ fun DayCards(isLight: Boolean, refreshKey: Long, onPermissionGranted: () -> Unit
         }
     }
 
-    GlassCard(isLight) {
+    if (health) GlassCard(isLight) {
         Title("ข้อมูลสุขภาพ")
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Column(Modifier.weight(1f)) {

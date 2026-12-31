@@ -1,5 +1,6 @@
 package com.kakao.taxi.ui.home
 
+import androidx.compose.ui.graphics.graphicsLayer
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -65,7 +66,22 @@ sealed interface MusicState {
     data class Message(val text: String) : MusicState
 }
 
-private val CardShape = RoundedCornerShape(26.dp)
+private val CardShape = RoundedCornerShape(30.dp)
+
+private fun thaiCondition(condition: String): String {
+    val c = condition.lowercase()
+    return when {
+        "thunder" in c -> "พายุฝนฟ้าคะนอง"
+        "snow" in c -> "หิมะตก"
+        "drizzle" in c -> "ฝนปรอย"
+        "rain" in c || "shower" in c -> "ฝนตก"
+        "fog" in c -> "มีหมอก"
+        "overcast" in c -> "เมฆครึ้ม"
+        "cloud" in c -> "มีเมฆบางส่วน"
+        "clear" in c -> "ท้องฟ้าแจ่มใส"
+        else -> condition
+    }
+}
 
 /** Translucent "frosted" card. Over a smooth gradient, translucency gives the look without a blur pass. */
 @Composable
@@ -77,9 +93,18 @@ fun GlassCard(
 ) {
     val fill = Color.White.copy(alpha = if (isLight) 0.55f else 0.10f)
     val border = BorderStroke(1.dp, Color.White.copy(alpha = if (isLight) 0.75f else 0.18f))
+    // Each card rises into place once.
+    val enter = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        enter.animateTo(1f, androidx.compose.animation.core.tween(450))
+    }
     Column(
         modifier
             .fillMaxWidth()
+            .graphicsLayer {
+                alpha = enter.value
+                translationY = (1f - enter.value) * 24.dp.toPx()
+            }
             .clip(CardShape)
             .background(fill)
             .border(border, CardShape)
@@ -98,20 +123,20 @@ private fun CardLabel(text: String) {
 @Composable
 fun WeatherCard(weather: WeatherData, isLoading: Boolean, isLight: Boolean, onClick: () -> Unit) {
     GlassCard(isLight, onClick = onClick) {
-        CardLabel(if (weather.isAvailable) "Weather · ${weather.cityName}" else "Weather")
+        CardLabel(if (weather.isAvailable) "อากาศ · ${weather.cityName}" else "อากาศ")
         if (!weather.isAvailable) {
-            Text(if (isLoading) "Loading the forecast…" else "Weather is unavailable. Tap refresh to retry.")
+            Text(if (isLoading) "กำลังโหลดพยากรณ์อากาศ…" else "โหลดข้อมูลอากาศไม่ได้ กดรีเฟรชเพื่อลองใหม่")
             return@GlassCard
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("${weather.temperature.roundToInt()}°", fontSize = 52.sp, fontWeight = FontWeight.Light)
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
-                Text(weather.condition, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                Text(thaiCondition(weather.condition), fontSize = 18.sp, fontWeight = FontWeight.Medium)
                 val high = weather.high
                 val low = weather.low
                 if (high != null && low != null) {
-                    Text("H ${high.roundToInt()}°  L ${low.roundToInt()}°",
+                    Text("สูงสุด ${high.roundToInt()}°  ต่ำสุด ${low.roundToInt()}°",
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -124,7 +149,7 @@ private fun openLink(context: Context, url: String) {
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     } catch (_: ActivityNotFoundException) {
-        Toast.makeText(context, "No app can open this link", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, "ไม่มีแอปที่เปิดลิงก์นี้ได้", Toast.LENGTH_SHORT).show()
     }
 }
 
@@ -161,10 +186,10 @@ fun MusicPickCard(
 ) {
     val context = LocalContext.current
     GlassCard(isLight) {
-        CardLabel("Music for your mood")
+        CardLabel("เพลงตามอารมณ์")
         if (connected) {
             when (spotify) {
-                MusicState.Loading -> Text("Finding something for right now…")
+                MusicState.Loading -> Text("กำลังหาเพลงสำหรับตอนนี้…")
                 is MusicState.Message -> Text(spotify.text)
                 is MusicState.Picked -> with(spotify.pick) {
                     Track(rememberRemoteImage(imageUrl), title, subtitle, reason) {
@@ -177,7 +202,7 @@ fun MusicPickCard(
                 openLink(context, "https://open.spotify.com/search/${Uri.encode("${suggestion.title} ${suggestion.artist}")}")
             }
         } else {
-            Text("Connect Spotify in Settings to see picks from your own listening.")
+            Text("เชื่อมต่อ Spotify ในการตั้งค่าเพื่อดูเพลงจากที่คุณฟัง")
         }
     }
 }
@@ -191,7 +216,7 @@ private fun Track(art: ImageBitmap?, title: String, subtitle: String, reason: St
             contentAlignment = Alignment.Center,
         ) {
             if (art != null) {
-                Image(art, contentDescription = "Cover art", contentScale = ContentScale.Crop,
+                Image(art, contentDescription = "ปกเพลง", contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize())
             } else {
                 Icon(Icons.Filled.MusicNote, null, tint = MaterialTheme.colorScheme.primary)
@@ -212,7 +237,7 @@ private fun Track(art: ImageBitmap?, title: String, subtitle: String, reason: St
     Button(onClick = onPlay, modifier = Modifier.fillMaxWidth()) {
         Icon(Icons.Filled.PlayArrow, null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(6.dp))
-        Text("Play on Spotify")
+        Text("เล่นใน Spotify")
     }
 }
 
@@ -226,9 +251,9 @@ fun SummaryNewsCard(
     onOpenNews: () -> Unit,
 ) {
     GlassCard(isLight) {
-        CardLabel(if (hasGeminiKey) "Daily summary & news · AI" else "Daily summary & news")
+        CardLabel(if (hasGeminiKey) "สรุปประจำวันและข่าว · AI" else "สรุปประจำวันและข่าว")
         val text = listOf(summary.daySummary, summary.newsSummary).filter { it.isNotBlank() }
-        if (text.isEmpty()) Text("Your summary will appear here.")
+        if (text.isEmpty()) Text("สรุปของคุณจะแสดงที่นี่")
         text.forEach {
             Text(it, lineHeight = 22.sp)
             Spacer(Modifier.height(8.dp))
@@ -240,12 +265,12 @@ fun SummaryNewsCard(
             }
         }
         if (!hasGeminiKey) {
-            Text("Add a Gemini API key in Settings for AI summaries.", fontSize = 12.sp,
+            Text("เพิ่ม Gemini API key ในการตั้งค่าเพื่อรับสรุปจาก AI", fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = onOpenSummary) { Text("Full brief") }
-            TextButton(onClick = onOpenNews) { Text("All news") }
+            TextButton(onClick = onOpenSummary) { Text("สรุปฉบับเต็ม") }
+            TextButton(onClick = onOpenNews) { Text("ข่าวทั้งหมด") }
         }
     }
 }

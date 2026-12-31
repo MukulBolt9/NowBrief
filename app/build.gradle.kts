@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    id("kotlin-parcelize")
 }
 
 val packageName = "com.kakao.taxi"
@@ -96,6 +97,10 @@ dependencies {
     implementation(libs.kyant.backdrop)              // Compose: io.github.kyant0:backdrop
     implementation(libs.kyant.shapes)                 // Compose: io.github.kyant0:shapes (provides com.kyant.shapes.Capsule)
     implementation(libs.qmdeve.liquidglass.core)      // View/XML: com.qmdeve.liquidglass:core (Android 13+, degrades gracefully below)
+
+    // Samsung Health Data SDK (Energy Score)
+    implementation(files("libs/samsung-health-data-api-1.1.0.aar"))
+    implementation("com.google.code.gson:gson:2.11.0")
 
     testImplementation(libs.junit)
 
