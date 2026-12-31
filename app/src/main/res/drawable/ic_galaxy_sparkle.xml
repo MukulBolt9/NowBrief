@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Monochrome four-point sparkle. White, as Android requires for small icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M11,3 C11.9,8.9 14.1,11.1 20,12 C14.1,12.9 11.9,15.1 11,21 C10.1,15.1 7.9,12.9 2,12 C7.9,11.1 10.1,8.9 11,3 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M19,2 C19.35,4.3 20.2,5.15 22.5,5.5 C20.2,5.85 19.35,6.7 19,9 C18.65,6.7 17.8,5.85 15.5,5.5 C17.8,5.15 18.65,4.3 19,2 Z" />
+</vector>
