@@ -19,8 +19,10 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Apply update
-        run: if [ -f nowbrief-update.zip ]; then unzip -o nowbrief-update.zip; fi
+       - name: Apply update
+        run: |
+          unzip -o nowbrief-v8.zip
+          printf 'plugins {\n    alias(libs.plugins.android.application) apply false\n    alias(libs.plugins.kotlin.android) apply false\n    alias(libs.plugins.kotlin.compose) apply false\n}\n' > build.gradle.kts
 
       - name: Build Debug APK
         run: |
