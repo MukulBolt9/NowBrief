@@ -10,6 +10,7 @@ import android.os.Bundle
 import androidx.core.app.NotificationCompat
 import com.kakao.taxi.NowBriefActivity
 import com.kakao.taxi.R
+import com.kakao.taxi.brief.DayPeriod
 
 /**
  * Builds the Now Brief capsule.
@@ -51,17 +52,38 @@ object NowBarNotification {
                 .build()
         }
 
-        val sparkle = Icon.createWithResource(context, R.drawable.ic_galaxy_sparkle)
+        // Title, badge and colour follow the time of day, like Samsung's own Now brief.
+        // Only the daytime capsule has a second line.
+        val period = DayPeriod.now()
+        val isMorning = period == DayPeriod.MORNING
+        val isDay = period == DayPeriod.AFTERNOON
+        val title = when {
+            isMorning -> "Morning brief"
+            isDay -> "Now brief"
+            else -> "Evening brief"   // evening and night
+        }
+        val subtitle = if (isDay) "Get today's highlights" else null
+        val isEvening = !isMorning && !isDay
+        val badge = Icon.createWithResource(
+            context,
+            if (isEvening) R.drawable.ic_now_brief_badge_evening else R.drawable.ic_now_brief_badge
+        )
+        val bgColor = when {
+            isMorning -> 0xFF3D5A66.toInt()
+            isDay -> 0xFF4A9CC0.toInt()
+            else -> 0xFFA97BD1.toInt()
+        }
+        builder.setContentTitle(title).setContentText(subtitle)
         val extras = Bundle().apply {
             putInt("android.ongoingActivityNoti.style", 1)
-            putString("android.ongoingActivityNoti.primaryInfo", greeting)
-            putString("android.ongoingActivityNoti.secondaryInfo", weatherLine)
-            putString("android.ongoingActivityNoti.nowbarPrimaryInfo", greeting)
-            putString("android.ongoingActivityNoti.nowbarSecondaryInfo", weatherLine)
-            putString("android.ongoingActivityNoti.chipExpandedText", greeting)
-            putParcelable("android.ongoingActivityNoti.chipIcon", sparkle)
-            putParcelable("android.ongoingActivityNoti.nowbarIcon", sparkle)
-            putInt("android.ongoingActivityNoti.chipBgColor", 0xFF4B4FA8.toInt())
+            putString("android.ongoingActivityNoti.primaryInfo", title)
+            subtitle?.let { putString("android.ongoingActivityNoti.secondaryInfo", it) }
+            putString("android.ongoingActivityNoti.nowbarPrimaryInfo", title)
+            subtitle?.let { putString("android.ongoingActivityNoti.nowbarSecondaryInfo", it) }
+            putString("android.ongoingActivityNoti.chipExpandedText", title)
+            putParcelable("android.ongoingActivityNoti.chipIcon", badge)
+            putParcelable("android.ongoingActivityNoti.nowbarIcon", badge)
+            putInt("android.ongoingActivityNoti.chipBgColor", bgColor)
         }
         val notification = builder.addExtras(extras).build()
 
