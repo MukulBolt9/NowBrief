@@ -1,27 +1,18 @@
-node_modules/
-npm-debug.log
-yarn-error.log
-.bundle/
-*.jsbundle
-
-# Android build
-android/app/build/
-android/build/
-android/.gradle/
-android/local.properties
-android/app/src/main/assets/index.android.bundle
-android/app/src/main/res/drawable-*/
-android/app/src/main/res/raw/
-
-# Keys — NEVER commit
-android/app/release.jks
-android/key.properties
-*.keystore
-
-# IDE
-.idea/
 *.iml
-.vscode/
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
 .DS_Store
-.gradle/
+/build
+/captures
+.externalNativeBuild
+.cxx
 local.properties
+.idea
+/app/release/
+/.claude/
