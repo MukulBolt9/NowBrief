@@ -17,18 +17,12 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
-
-      - name: Accept Android SDK licenses
-        run: |
-          SDK_ROOT="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
-          mkdir -p "$SDK_ROOT/licenses"
-          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
+          java-version: '21'
 
       - name: Build Debug APK
         run: |
           ROOT_DIR="."
-          if [ -d "xz-3.1.0" ] && [ -f "xz-3.1.0/gradlew" ]; then
+          if [ -f "xz-3.1.0/gradlew" ]; then
             ROOT_DIR="xz-3.1.0"
           fi
           cd "$ROOT_DIR"
