@@ -3,6 +3,7 @@ name: Build APK
 on:
   push:
     branches: [ "main" ]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -10,39 +11,32 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
-
-      - name: Setup Node
-        uses: actions/setup-node@v3
-        with:
-          node-version: 18
-
-      - name: Install dependencies
-        run: npm install
+        uses: actions/checkout@v4
 
       - name: Setup Java
-        uses: actions/setup-java@v3
+        uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      # ?? Install Gradle manually
-      - name: Install Gradle
+      - name: Accept Android SDK licenses
         run: |
-          sudo apt-get update
-          sudo apt-get install -y gradle
+          SDK_ROOT="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          mkdir -p "$SDK_ROOT/licenses"
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
 
-      # ?? Build without gradlew
-      - name: Build APK
+      - name: Build Debug APK
         run: |
-          cd android
-          gradle assembleRelease --no-daemon
+          ROOT_DIR="."
+          if [ -d "xz-3.1.0" ] && [ -f "xz-3.1.0/gradlew" ]; then
+            ROOT_DIR="xz-3.1.0"
+          fi
+          cd "$ROOT_DIR"
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-release
-          path: android/app/build/outputs/apk/release/app-release.apk
+          name: app-debug
+          path: "**/build/outputs/apk/debug/*.apk"
