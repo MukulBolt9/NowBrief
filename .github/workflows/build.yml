@@ -1,3 +1,6 @@
+name: Apply update
+run: if [ -f nowbrief-update.zip ]; then unzip -o nowbrief-update.zip; fi
+
 name: Build APK
 
 on:
