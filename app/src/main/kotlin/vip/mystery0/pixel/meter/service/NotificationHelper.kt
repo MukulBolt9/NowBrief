@@ -42,7 +42,7 @@ class NotificationHelper(private val context: Context) {
                 context.getString(R.string.notification_channel_name),
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = "Shows NowBrief live updates in status bar"
+                description = "Shows Now brief live updates in status bar"
                 setShowBadge(false)
                 setGroup(CHANNEL_ID)
                 setSound(null, null)

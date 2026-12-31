@@ -1,36 +1,36 @@
 <resources>
-    <string name="app_name" translatable="false">NowBrief</string>
+    <string name="app_name" translatable="false">Now brief</string>
     <string name="title_configuration">Configuration</string>
     <string name="title_monitor_control">NowBar Meter</string>
     <string name="label_total_speed">Total Speed</string>
     <string name="label_download">Download</string>
     <string name="label_upload">Upload</string>
-    <string name="status_monitor_running">NowBrief is Running</string>
-    <string name="status_monitor_stopped">NowBrief is Stopped</string>
+    <string name="status_monitor_running">Now brief is Running</string>
+    <string name="status_monitor_stopped">Now brief is Stopped</string>
     <string name="action_start">Start</string>
     <string name="action_stop">Stop</string>
     <string name="action_request_fix">Request / Fix</string>
     <string name="action_dismiss">Dismiss</string>
     <string name="title_feature_config">Feature Configuration</string>
     <string name="config_enable_overlay">Enable Floating Window</string>
-    <string name="config_enable_overlay_desc">Show floating NowBrief window</string>
+    <string name="config_enable_overlay_desc">Show floating Now brief window</string>
     <string name="config_overlay_disabled_reason">Stop service first to change overlay permission.</string>
     <string name="config_enable_notification">Enable Live Notification</string>
-    <string name="config_enable_notification_desc">Show NowBrief in status bar</string>
+    <string name="config_enable_notification_desc">Show Now brief in status bar</string>
     <string name="title_tools">Tools</string>
     <string name="action_speed_test">Speed Test</string>
-    <string name="desc_speed_test">Refresh and test live NowBrief connectivity</string>
+    <string name="desc_speed_test">Refresh and test live Now brief connectivity</string>
     <string name="title_settings">Settings</string>
     <string name="settings_category_general">General Settings</string>
     <string name="settings_sampling_interval">Sampling Interval</string>
     <string name="settings_sampling_interval_desc">Lower intervals reduce accuracy; higher intervals are more accurate but update slowly.</string>
     <string name="settings_speed_unit_title">Speed Unit</string>
-    <string name="settings_speed_unit_desc">Lock display style for NowBrief</string>
+    <string name="settings_speed_unit_desc">Lock display style for Now brief</string>
     <string name="settings_speed_unit_auto">Auto</string>
     <string name="settings_oled_theme_title">OLED Theme</string>
     <string name="settings_oled_theme_desc">Enable pure black theme for OLED screens</string>
     <string name="settings_auto_start_service_title">Auto-start Service</string>
-    <string name="settings_auto_start_service_desc">Start NowBrief automatically on boot</string>
+    <string name="settings_auto_start_service_desc">Start Now brief automatically on boot</string>
     <string name="settings_auto_start_disabled_reason">Requires Overlay or Notification permission</string>
     <string name="settings_permission_overlay">Floating Window Permission</string>
     <string name="settings_permission_notification">Notification Permission</string>
@@ -50,7 +50,7 @@
     <string name="settings_text_prefix_down">Download Prefix</string>
     <string name="settings_text_prefix_down_desc">Download text prefix, current: %1$s</string>
     <string name="settings_show_up_first">Prioritize Live Briefs</string>
-    <string name="settings_show_up_first_desc">Show latest NowBrief updates first</string>
+    <string name="settings_show_up_first_desc">Show latest Now brief updates first</string>
     <string name="settings_category_notification">Notification Settings</string>
     <string name="config_enable_live_update">Now Bar Integration</string>
     <string name="config_enable_live_update_desc">Show in status bar chip (Requires OneUI 7+)</string>
@@ -97,17 +97,17 @@
     <string name="error_notification_permission">Notification permission required</string>
     <string name="error_overlay_permission">Overlay permission required for Floating Window</string>
     <string name="error_service_start_failed">Failed to start service: %1$s</string>
-    <string name="notification_channel_name">NowBrief Service</string>
-    <string name="notification_content_title">NowBrief</string>
+    <string name="notification_channel_name">Now brief Service</string>
+    <string name="notification_content_title">Now brief</string>
     <string name="notification_content_text">Your AI-powered briefing is ready</string>
     <string name="notification_content_text_monitoring">Monitoring…</string>
     <string name="tile_overlay_label">Overlay</string>
-    <string name="tile_notification_label">NowBrief</string>
-    <string name="tile_stealth_label">Open NowBrief</string>
+    <string name="tile_notification_label">Now brief</string>
+    <string name="tile_stealth_label">Open Now brief</string>
     <string name="tile_desc_active">Active</string>
     <string name="tile_desc_inactive">Inactive</string>
     <string name="battery_optimization_warning_title">Background Execution Restricted</string>
-    <string name="battery_optimization_warning_subtitle">Tap to disable battery optimization so NowBrief doesn\'t stop.</string>
+    <string name="battery_optimization_warning_subtitle">Tap to disable battery optimization so Now brief doesn\'t stop.</string>
     <!-- NowBrief specific -->
     <string name="nowbrief_tab_summary">Summary</string>
     <string name="nowbrief_tab_weather">Weather</string>
@@ -115,5 +115,5 @@
     <string name="nowbrief_refresh">Refresh</string>
     <string name="nowbrief_loading">Loading your brief…</string>
     <string name="nowbrief_music_recommendation">Music for your mood</string>
-    <string name="nowbrief_open_nowbrief">Open NowBrief</string>
+    <string name="nowbrief_open_nowbrief">Open Now brief</string>
 </resources>

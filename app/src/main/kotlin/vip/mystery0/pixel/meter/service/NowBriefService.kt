@@ -59,7 +59,7 @@ class NowBriefService : Service() {
             if (manager.getNotificationChannel(SAMSUNG_CHANNEL_ID) == null) {
                 NotificationChannel(
                     SAMSUNG_CHANNEL_ID,
-                    "NowBrief Now Bar",                     // name shown in settings
+                    "Now brief Now Bar",                     // name shown in settings
                     NotificationManager.IMPORTANCE_MIN      // hidden from drawer
                 ).apply {
                     description = "Powers the Samsung Now Bar pill — invisible in notification drawer"
@@ -74,10 +74,10 @@ class NowBriefService : Service() {
             if (manager.getNotificationChannel(LIVE_CHANNEL_ID) == null) {
                 NotificationChannel(
                     LIVE_CHANNEL_ID,
-                    "NowBrief Live",
+                    "Now brief Live",
                     NotificationManager.IMPORTANCE_LOW      // must NOT be MIN for promotion
                 ).apply {
-                    description = "NowBrief live brief — weather, news and AI summary"
+                    description = "Now brief live brief — weather, news and AI summary"
                     setShowBadge(false)
                     setSound(null, null)
                     enableLights(false)

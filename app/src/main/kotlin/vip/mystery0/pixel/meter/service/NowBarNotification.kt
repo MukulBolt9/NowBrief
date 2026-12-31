@@ -8,9 +8,13 @@ import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Bundle
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.toBitmap
 import com.kakao.taxi.NowBriefActivity
 import com.kakao.taxi.R
 import com.kakao.taxi.brief.DayPeriod
+import java.time.LocalDate
+import kotlin.random.Random
 
 /**
  * Builds the Now Brief capsule.
@@ -63,11 +67,18 @@ object NowBarNotification {
             else -> "Evening brief"   // evening and night
         }
         val subtitle = if (isDay) "Get today's highlights" else null
-        val isEvening = !isMorning && !isDay
-        val badge = Icon.createWithResource(
-            context,
-            if (isEvening) R.drawable.ic_now_brief_badge_evening else R.drawable.ic_now_brief_badge
-        )
+        // Daytime picks one of two badges by date: it looks random, but does not
+        // flicker when the capsule is re-posted every minute.
+        val badgeRes = when {
+            isMorning -> R.drawable.ic_now_brief_badge
+            !isDay -> R.drawable.ic_now_brief_badge_evening
+            Random(LocalDate.now().toEpochDay()).nextBoolean() -> R.drawable.ic_now_brief_badge_teal
+            else -> R.drawable.ic_now_brief_badge
+        }
+        // A bitmap keeps the gradient colours; it is also set as the large icon.
+        val badgeBitmap = ContextCompat.getDrawable(context, badgeRes)!!.toBitmap(192, 192)
+        val badge = Icon.createWithBitmap(badgeBitmap)
+        builder.setLargeIcon(badgeBitmap)
         val bgColor = when {
             isMorning -> 0xFF3D5A66.toInt()
             isDay -> 0xFF4A9CC0.toInt()

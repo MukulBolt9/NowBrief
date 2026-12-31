@@ -439,7 +439,7 @@ fun GeneralSection(viewModel: SettingsViewModel) {
         summary = {
             Text(
                 if (isStealthEnabled)
-                    "App icon hidden. Add the \"Open NowBrief\" tile to Quick Settings to access the app."
+                    "App icon hidden. Add the \"Open Now brief\" tile to Quick Settings to access the app."
                 else
                     "Hide the app icon from the home screen & app drawer."
             )
@@ -452,8 +452,8 @@ fun GeneralSection(viewModel: SettingsViewModel) {
             title = { Text("Enable stealth mode?") },
             text = {
                 Text(
-                    "The NowBrief icon will disappear from your home screen and app drawer. " +
-                    "To open the app afterwards, add the \"Open NowBrief\" tile to your " +
+                    "The Now brief icon will disappear from your home screen and app drawer. " +
+                    "To open the app afterwards, add the \"Open Now brief\" tile to your " +
                     "Quick Settings panel (swipe down → edit tiles).\n\n" +
                     "You can turn this off again from this same Settings screen — " +
                     "use the Quick Settings tile to get back here."

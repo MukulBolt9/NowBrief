@@ -110,7 +110,7 @@
         <activity
             android:name=".NowBriefActivity"
             android:exported="true"
-            android:label="NowBrief"
+            android:label="Now brief"
             android:theme="@style/Theme.NowbarMeter"
             android:launchMode="singleTop">
             <intent-filter>

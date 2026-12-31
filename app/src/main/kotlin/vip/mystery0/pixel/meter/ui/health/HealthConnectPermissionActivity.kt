@@ -34,20 +34,20 @@ class HealthConnectPermissionActivity : ComponentActivity() {
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         Text(
-                            text = "NowBrief — Health Data",
+                            text = "Now brief — Health Data",
                             fontSize = 22.sp,
                             fontWeight = FontWeight.Bold
                         )
 
                         Text(
-                            text = "How NowBrief uses your health data",
+                            text = "How Now brief uses your health data",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary
                         )
 
                         Text(
-                            text = "NowBrief reads the following data from Health Connect to show you a personalised daily brief:",
+                            text = "Now brief reads the following data from Health Connect to show you a personalised daily brief:",
                             fontSize = 14.sp,
                             lineHeight = 22.sp
                         )
@@ -79,7 +79,7 @@ class HealthConnectPermissionActivity : ComponentActivity() {
                             text = "• All health data is read locally on your device only\n" +
                                    "• No health data is uploaded to any server\n" +
                                    "• Data is only used to display stats in the Vitals tab\n" +
-                                   "• NowBrief never writes health data to Health Connect\n" +
+                                   "• Now brief never writes health data to Health Connect\n" +
                                    "• You can revoke access at any time in Health Connect settings",
                             fontSize = 14.sp,
                             lineHeight = 22.sp

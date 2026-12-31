@@ -1002,7 +1002,7 @@ Valid categories: World Technology Business Sports Science Health Entertainment 
                     NewsArticle(
                         title       = title,
                         description = n.optString("description", "").trim(),
-                        source      = n.optString("source", "NowBrief AI").trim(),
+                        source      = n.optString("source", "Now brief AI").trim(),
                         url         = n.optString("url", ""),
                         publishedAt = now,
                         category    = n.optString("category", "General").trim()
@@ -1026,19 +1026,19 @@ Valid categories: World Technology Business Sports Science Health Entertainment 
         return listOf(
             NewsArticle("News unavailable — tap ↻ to retry",
                 "Could not connect to news servers. Check your internet connection and try refreshing.",
-                "NowBrief", "", time, "System"),
+                "Now brief", "", time, "System"),
             NewsArticle("Tip: Make sure mobile data or Wi-Fi is active",
-                "NowBrief needs a network connection to fetch news for $country.",
-                "NowBrief", "", time, "System")
+                "Now brief needs a network connection to fetch news for $country.",
+                "Now brief", "", time, "System")
         )
     }
 
     /** Last-resort static news when both newsdata.io and Gemini fail */
     private fun hardcodedFallbackNews(time: String): List<NewsArticle> = listOf(
         NewsArticle("Could not load news", "Check your internet connection and tap ↻ to retry.",
-            "NowBrief", "", time, "System"),
-        NewsArticle("Tip: Grant all permissions", "Make sure NowBrief has network access and background activity allowed.",
-            "NowBrief", "", time, "System")
+            "Now brief", "", time, "System"),
+        NewsArticle("Tip: Grant all permissions", "Make sure Now brief has network access and background activity allowed.",
+            "Now brief", "", time, "System")
     )
 
     // ── GEMINI SUMMARY ──────────────────────────────────────────────
