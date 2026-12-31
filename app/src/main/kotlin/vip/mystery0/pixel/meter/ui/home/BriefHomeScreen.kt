@@ -117,6 +117,7 @@ fun BriefHomeScreen(
     }
 
     val style = styleFor(period)
+    val locked = rememberDeviceLocked()
     val top by animateColorAsState(style.top, tween(1200), label = "top")
     val middle by animateColorAsState(style.middle, tween(1200), label = "middle")
     val bottom by animateColorAsState(style.bottom, tween(1200), label = "bottom")
@@ -161,7 +162,7 @@ fun BriefHomeScreen(
                                 Icon(Icons.Filled.Refresh, "Refresh")
                             }
                         }
-                        IconButton(onClick = onOpenSettings) {
+                        if (!locked) IconButton(onClick = onOpenSettings) {
                             Icon(Icons.Filled.Settings, "Settings")
                         }
                     }

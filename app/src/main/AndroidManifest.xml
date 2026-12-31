@@ -110,6 +110,7 @@
         <!-- NowBrief dedicated activity (3-tab summary/weather/news) -->
         <activity
             android:name=".NowBriefActivity"
+            android:showWhenLocked="true"
             android:exported="true"
             android:label="Now brief"
             android:theme="@style/Theme.NowbarMeter"

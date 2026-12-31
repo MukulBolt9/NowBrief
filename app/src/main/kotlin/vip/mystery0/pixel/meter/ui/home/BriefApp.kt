@@ -86,6 +86,7 @@ fun BriefApp(viewModel: MainViewModel, onLeaveForSubtask: () -> Unit = {}) {
         if (repository.briefState.value.lastUpdated > 0L) refreshIfStale()
     }
 
+    val locked = rememberDeviceLocked()
     val page = detailsPage
     if (page == null) {
         BriefHomeScreen(
@@ -103,7 +104,7 @@ fun BriefApp(viewModel: MainViewModel, onLeaveForSubtask: () -> Unit = {}) {
         }
     }
 
-    if (showSettings) {
+    if (showSettings && !locked) {
         BriefSettingsSheet(
             viewModel = viewModel,
             onDismiss = { showSettings = false },
