@@ -16,7 +16,7 @@ enum class DayPeriod(val greeting: String) {
             else -> NIGHT
         }
 
-        fun now(): DayPeriod = fromHour(java.time.LocalTime.now().hour)
+        fun now(): DayPeriod = fromHour(java.time.LocalTime.now(BANGKOK).hour)
     }
 }
 

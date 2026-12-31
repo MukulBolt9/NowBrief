@@ -57,7 +57,10 @@ fun BriefApp(viewModel: MainViewModel, onLeaveForSubtask: () -> Unit = {}) {
 
     fun refreshIfStale() {
         val last = repository.briefState.value.lastUpdated
-        if (System.currentTimeMillis() - last > STALE_AFTER_MILLIS) refresh()
+        val periodChanged = com.kakao.taxi.brief.DayPeriod.fromHour(
+            java.time.Instant.ofEpochMilli(last).atZone(com.kakao.taxi.brief.BANGKOK).hour
+        ) != com.kakao.taxi.brief.DayPeriod.now()
+        if (periodChanged || System.currentTimeMillis() - last > STALE_AFTER_MILLIS) refresh()
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(

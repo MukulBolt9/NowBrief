@@ -77,8 +77,8 @@ class HealthConnectPermissionActivity : ComponentActivity() {
 
                         Text(
                             text = "• All health data is read locally on your device only\n" +
-                                   "• No health data is uploaded to any server\n" +
-                                   "• Data is only used to display stats in the Vitals tab\n" +
+                                   "• Steps and sleep totals are sent to Google Gemini if you add an API key\n" +
+                                   "• Data is used for the health card, daily summary and Vitals tab\n" +
                                    "• Now brief never writes health data to Health Connect\n" +
                                    "• You can revoke access at any time in Health Connect settings",
                             fontSize = 14.sp,

@@ -93,9 +93,9 @@ fun BriefHomeScreen(
     val connected by preferences.spotifyConnected.collectAsStateWithLifecycle()
 
     // Re-read the clock so the greeting, date and colours change while the screen stays open.
-    val clock by produceState(DayPeriod.now() to LocalDate.now()) {
+    val clock by produceState(DayPeriod.now() to LocalDate.now(com.kakao.taxi.brief.BANGKOK)) {
         while (true) {
-            value = DayPeriod.now() to LocalDate.now()
+            value = DayPeriod.now() to LocalDate.now(com.kakao.taxi.brief.BANGKOK)
             delay(30_000L)
         }
     }
@@ -145,9 +145,9 @@ fun BriefHomeScreen(
                 Column(
                     Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
                         .statusBarsPadding()
                         .navigationBarsPadding()
+                        .verticalScroll(rememberScrollState())
                         .padding(horizontal = 20.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(20.dp),
                 ) {
@@ -203,6 +203,8 @@ fun BriefHomeScreen(
                         suggestion = state.summary.music,
                         isLight = style.isLight,
                     )
+
+                    DayCards(style.isLight, state.lastUpdated, onRefresh)
 
                     // 4) AI summary and news
                     SummaryNewsCard(
