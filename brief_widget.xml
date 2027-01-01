@@ -1,6 +1,9 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical" android:paddingHorizontal="18dp" android:paddingVertical="10dp">
-    <TextView android:id="@+id/widget_greeting" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="20sp" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" />
-    <TextView android:id="@+id/widget_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
-    <TextView android:id="@+id/widget_weather" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" />
-    <TextView android:id="@+id/widget_line" android:background="@drawable/brief_widget_pill" android:paddingHorizontal="10dp" android:paddingVertical="4dp" android:layout_marginTop="4dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp" android:maxLines="1" android:ellipsize="end" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical" android:background="@drawable/brief_widget_glass" android:paddingHorizontal="18dp" android:paddingVertical="10dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <ImageView android:layout_width="32dp" android:layout_height="32dp" android:src="@drawable/ic_now_brief_badge_teal" android:contentDescription="Now brief" />
+        <TextView android:id="@+id/widget_weather" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="12sp" />
+    </LinearLayout>
+    <TextView android:id="@+id/widget_greeting" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
+    <TextView android:id="@+id/widget_line" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="#FFFFFF" android:textSize="12sp" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="13sp" android:layout_marginTop="6dp" android:background="@drawable/brief_widget_pill" android:paddingHorizontal="14dp" android:paddingVertical="4dp" android:text="เริ่ม Now brief" />
 </LinearLayout>

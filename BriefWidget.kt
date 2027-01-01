@@ -10,8 +10,6 @@ import com.kakao.taxi.R
 import com.kakao.taxi.brief.BANGKOK
 import com.kakao.taxi.brief.DayPeriod
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 class BriefWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
@@ -37,19 +35,9 @@ class BriefWidget : AppWidgetProvider() {
             val today = LocalDate.now(BANGKOK)
             // Yesterday's saved weather and plans must not look like today's.
             val fresh = prefs(context).getString("day", null) == today.toString()
-            val ink = if (period == DayPeriod.MORNING || period == DayPeriod.AFTERNOON) 0xFF17181C.toInt() else -1
-            setInt(R.id.widget_root, "setBackgroundResource", when (period) {
-                DayPeriod.MORNING -> R.drawable.brief_widget_morning
-                DayPeriod.AFTERNOON -> R.drawable.brief_widget_afternoon
-                DayPeriod.EVENING -> R.drawable.brief_widget_evening
-                DayPeriod.NIGHT -> R.drawable.brief_widget_night
-            })
-            setTextViewText(R.id.widget_greeting, "${period.greeting} ✨")
-            setTextViewText(R.id.widget_date, today.format(DateTimeFormatter.ofPattern("EEEEที่ d MMMM", Locale("th", "TH"))))
+            setTextViewText(R.id.widget_greeting, period.greeting)
             setTextViewText(R.id.widget_weather, if (fresh) prefs(context).getString("weather", "") else "")
-            setTextViewText(R.id.widget_line, if (fresh) prefs(context).getString("line", "") else "แตะเพื่ออัปเดตสรุปวันนี้")
-            listOf(R.id.widget_greeting, R.id.widget_date, R.id.widget_weather, R.id.widget_line)
-                .forEach { setTextColor(it, ink) }
+            setTextViewText(R.id.widget_line, if (fresh) prefs(context).getString("line", "") else "รับข้อมูลสรุปส่วนตัวของวันนี้")
             context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
                 setOnClickPendingIntent(R.id.widget_root,
                     PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE))
