@@ -12,7 +12,10 @@ import java.time.LocalDate
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 
-private val PERMISSIONS = setOf(Permission.of(DataTypes.ENERGY_SCORE, AccessType.READ))
+private val PERMISSIONS = setOf(
+    Permission.of(DataTypes.ENERGY_SCORE, AccessType.READ),
+    Permission.of(DataTypes.USER_PROFILE, AccessType.READ),
+)
 
 /** Today's Energy Score, or null when it is missing, not permitted or unreadable. */
 suspend fun Context.readEnergyScore(): Int? = try {
@@ -40,4 +43,20 @@ suspend fun requestEnergyPermission(activity: Activity) {
         android.widget.Toast.makeText(activity, "เชื่อมต่อ Samsung Health ไม่ได้: ${e.message}",
             android.widget.Toast.LENGTH_LONG).show()
     }
+}
+
+/** Samsung Health nickname. Only the nickname is read; the last one found is kept for offline use. */
+suspend fun Context.readNickname(): String? {
+    val prefs = getSharedPreferences("profile", Context.MODE_PRIVATE)
+    try {
+        val store = HealthDataService.getStore(applicationContext)
+        val name = store.readData(DataTypes.USER_PROFILE.readDataRequestBuilder.build())
+            .dataList.lastOrNull()?.getValue(DataType.UserProfileDataType.NICKNAME)
+        if (!name.isNullOrBlank()) prefs.edit().putString("nickname", name.trim()).apply()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        android.util.Log.w("Nickname", "read failed", e)
+    }
+    return prefs.getString("nickname", null)
 }

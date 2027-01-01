@@ -140,6 +140,20 @@ class NowBriefService : Service() {
     override fun onCreate() {
         super.onCreate()
         createNotificationChannels(this)
+        // delay() stands still while the phone sleeps, so the capsule could keep an old
+        // period for hours. Refresh it the moment the screen or the clock changes.
+        registerReceiver(wakeReceiver, android.content.IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_USER_PRESENT)
+            addAction(Intent.ACTION_TIME_CHANGED)
+            addAction(Intent.ACTION_TIMEZONE_CHANGED)
+        })
+    }
+
+    private val wakeReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: android.content.Context, intent: Intent) {
+            if (updateJob?.isActive == true) startUpdatingCapsule()
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -245,6 +259,7 @@ class NowBriefService : Service() {
     }
 
     override fun onDestroy() {
+        unregisterReceiver(wakeReceiver)
         scope.cancel()
         _running.value = false
         stopForeground(STOP_FOREGROUND_REMOVE)

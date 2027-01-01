@@ -1,5 +1,6 @@
 package com.kakao.taxi.ui.home
 
+import com.kakao.taxi.brief.tr
 import android.app.Activity
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -21,14 +22,14 @@ fun EnergyCard(isLight: Boolean, refreshKey: Long) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { tick++ }
     val score by produceState<Int?>(null, refreshKey, tick) { value = activity.readEnergyScore() }
     GlassCard(isLight) {
-        Text("คะแนนพลังงาน", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        Text(tr("คะแนนพลังงาน", "Energy Score"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         val current = score
         if (current != null) {
             Text("⚡ $current", fontSize = 44.sp, fontWeight = FontWeight.Light)
         } else {
-            Text("ยังไม่มีคะแนนของวันนี้")
+            Text(tr("ยังไม่มีคะแนนของวันนี้", "No score for today yet"))
             TextButton(onClick = { scope.launch { requestEnergyPermission(activity); tick++ } }) {
-                Text("เชื่อมต่อ Samsung Health")
+                Text(tr("เชื่อมต่อ Samsung Health", "Connect Samsung Health"))
             }
         }
     }

@@ -71,6 +71,12 @@ fun BriefApp(viewModel: MainViewModel, onLeaveForSubtask: () -> Unit = {}) {
     }
 
     LaunchedEffect(Unit) {
+        context.applyViewWhenLocked()
+        // A permission dialog would demand an unlock, so ask another time.
+        if (context.isKeyguardUp()) {
+            refreshIfStale()
+            return@LaunchedEffect
+        }
         val wanted = buildList {
             if (!context.has(Manifest.permission.ACCESS_COARSE_LOCATION)) {
                 add(Manifest.permission.ACCESS_COARSE_LOCATION)
@@ -84,6 +90,21 @@ fun BriefApp(viewModel: MainViewModel, onLeaveForSubtask: () -> Unit = {}) {
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         if (repository.briefState.value.lastUpdated > 0L) refreshIfStale()
+    }
+
+    val introPrefs = androidx.compose.runtime.remember {
+        context.getSharedPreferences("intro", android.content.Context.MODE_PRIVATE)
+    }
+    var started by androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf(introPrefs.getBoolean("started", false))
+    }
+    if (!started) {
+        BriefIntro {
+            introPrefs.edit().putBoolean("started", true).apply()
+            started = true
+            com.kakao.taxi.widget.BriefWidget.refresh(context)
+        }
+        return
     }
 
     val locked = rememberDeviceLocked()

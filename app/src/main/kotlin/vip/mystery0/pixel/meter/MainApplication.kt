@@ -13,6 +13,7 @@ import com.kakao.taxi.service.NowBriefService
 class MainApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        com.kakao.taxi.brief.Lang.load(this)
 
         startKoin {
             androidLogger()

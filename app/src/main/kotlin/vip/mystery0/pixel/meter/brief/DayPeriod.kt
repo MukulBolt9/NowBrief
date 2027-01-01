@@ -1,11 +1,14 @@
 package com.kakao.taxi.brief
 
 /** The four parts of the day that drive the greeting, the background gradient and the music pick. */
-enum class DayPeriod(val greeting: String) {
-    MORNING("อรุณสวัสดิ์"),
-    AFTERNOON("สวัสดีตอนบ่าย"),
-    EVENING("สวัสดีตอนเย็น"),
-    NIGHT("ราตรีสวัสดิ์");
+enum class DayPeriod(private val th: String, private val en: String) {
+    MORNING("อรุณสวัสดิ์", "Good morning"),
+    AFTERNOON("สวัสดีตอนบ่าย", "Good afternoon"),
+    EVENING("สวัสดีตอนเย็น", "Good evening"),
+    NIGHT("ราตรีสวัสดิ์", "Good night");
+
+    val greeting: String get() = tr(th, en)
+
 
     companion object {
         /** @param hour hour of day, 0..23 */

@@ -1,0 +1,6 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:id="@+id/pill_root" android:layout_width="match_parent" android:layout_height="64dp" android:layout_gravity="center" android:gravity="center_vertical" android:background="@drawable/brief_widget_sky" android:paddingHorizontal="12dp">
+        <ImageView android:id="@+id/widget_badge" android:layout_width="40dp" android:layout_height="40dp" android:src="@drawable/ic_nb_afternoon" android:contentDescription="Now brief" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#17181C" android:textSize="15sp" android:layout_marginStart="10dp" android:maxLines="1" android:text="Now brief" android:textStyle="bold" />
+    </LinearLayout>
+</FrameLayout>

@@ -244,6 +244,30 @@
             android:name=".widget.BriefRefreshJob"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <receiver
+            android:name=".widget.BriefPillWidget"
+            android:label="Now Brief เล็ก"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/brief_pill_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.BriefSquareWidget"
+            android:label="Now Brief สี่เหลี่ยม"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/brief_square_info" />
+        </receiver>
     </application>
 
     <queries>
