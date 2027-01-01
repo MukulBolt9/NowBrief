@@ -55,16 +55,20 @@ object NowBarNotification {
         }
 
         // Title, badge and colour follow the time of day, like Samsung's own Now brief.
-        // Only the daytime capsule has a second line.
         val period = DayPeriod.now()
         val isMorning = period == DayPeriod.MORNING
         val isDay = period == DayPeriod.AFTERNOON
-        val title = when {
-            isMorning -> "Morning brief"
-            isDay -> "Now brief"
-            else -> "Evening brief"   // evening and night
+        // Each part of the day has two looks: its own name on one line, or "Now brief" with a
+        // second line. Chosen by date and period, so the capsule does not flicker when re-posted.
+        val named = (java.time.LocalDate.now().toEpochDay() + period.ordinal) % 2 == 0L
+        val periodTitle = when (period) {
+            DayPeriod.MORNING -> "Morning brief"
+            DayPeriod.AFTERNOON -> "Good Afternoon"
+            DayPeriod.EVENING -> "Evening brief"
+            DayPeriod.NIGHT -> "Late night recap"
         }
-        val subtitle = if (isDay) "Get today's highlights" else null
+        val title = if (named) periodTitle else "Now Brief"
+        val subtitle = if (named) null else "Get today's highlight"
         val badgeRes = when {
             isMorning -> R.drawable.ic_now_brief_badge
             !isDay -> R.drawable.ic_now_brief_badge_evening
@@ -77,6 +81,7 @@ object NowBarNotification {
         val bgColor = when {
             isMorning -> 0xFF3D5A66.toInt()
             isDay -> 0xFF6E9E62.toInt()
+            period == DayPeriod.NIGHT -> 0xFF4557B5.toInt()
             else -> 0xFFA97BD1.toInt()
         }
         builder.setColor(bgColor)
