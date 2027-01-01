@@ -13,6 +13,9 @@ class BriefSquareWidget : BriefPillWidget(R.layout.brief_square)
 open class BriefPillWidget(private val layout: Int = R.layout.brief_pill) : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         val views = RemoteViews(context.packageName, layout)
+        val period = com.kakao.taxi.brief.DayPeriod.now()
+        views.setImageViewResource(R.id.widget_badge, period.badge())
+        views.setInt(R.id.pill_root, "setBackgroundResource", period.sky())
         context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
             views.setOnClickPendingIntent(R.id.pill_root,
                 PendingIntent.getActivity(context, 1, it, PendingIntent.FLAG_IMMUTABLE))

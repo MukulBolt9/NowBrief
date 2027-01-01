@@ -1,5 +1,6 @@
 package com.kakao.taxi.ui.home
 
+import com.kakao.taxi.brief.readNickname
 import android.app.Activity
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -118,6 +119,10 @@ fun BriefHomeScreen(
     }
 
     val cardOrder = rememberCardOrder()
+    val nameContext = androidx.compose.ui.platform.LocalContext.current
+    val nickname by androidx.compose.runtime.produceState<String?>(null, state.lastUpdated) {
+        value = nameContext.readNickname()
+    }
     val style = styleFor(period)
     val locked = rememberDeviceLocked()
     val top by animateColorAsState(style.top, tween(1200), label = "top")
@@ -173,7 +178,7 @@ fun BriefHomeScreen(
                     Column(Modifier.padding(horizontal = 4.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                period.greeting,
+                                period.greeting + (nickname?.let { ", $it" } ?: ""),
                                 fontSize = 36.sp,
                                 lineHeight = 42.sp,
                                 fontWeight = FontWeight.Bold,

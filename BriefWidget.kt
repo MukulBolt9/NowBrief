@@ -35,6 +35,7 @@ class BriefWidget : AppWidgetProvider() {
             val today = LocalDate.now(BANGKOK)
             // Yesterday's saved weather and plans must not look like today's.
             val fresh = prefs(context).getString("day", null) == today.toString()
+            setImageViewResource(R.id.widget_badge, period.badge())
             setTextViewText(R.id.widget_greeting, period.greeting)
             setTextViewText(R.id.widget_weather, if (fresh) prefs(context).getString("weather", "") else "")
             setTextViewText(R.id.widget_line, if (fresh) prefs(context).getString("line", "") else "รับข้อมูลสรุปส่วนตัวของวันนี้")
