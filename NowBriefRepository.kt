@@ -1,5 +1,6 @@
 package com.kakao.taxi.data.repository
 
+import com.kakao.taxi.brief.tr
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -313,7 +314,7 @@ class NowBriefRepository(
                 temperature?.let { "${weather.icon} ${it.toInt()}°  ${weather.cityName}" }.orEmpty() + (energy?.let { "  ⚡ $it" } ?: ""),
                 com.kakao.taxi.brief.situationalAlerts(temperature, day).firstOrNull()
                     ?: day.events?.firstOrNull()?.let { "📅 ${it.time} ${it.title}" }
-                    ?: if (day.events == null) "แตะเพื่อดูสรุปวันนี้" else "📅 ไม่มีนัดที่เหลือวันนี้",
+                    ?: if (day.events == null) tr("แตะเพื่อดูสรุปวันนี้", "Tap to see today's brief") else tr("📅 ไม่มีนัดที่เหลือวันนี้", "📅 No more events today"),
             )
     }
 

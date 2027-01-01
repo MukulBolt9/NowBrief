@@ -1,5 +1,6 @@
 package com.kakao.taxi.service
 
+import com.kakao.taxi.brief.tr
 import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
@@ -62,13 +63,13 @@ object NowBarNotification {
         // second line. Chosen by date and period, so the capsule does not flicker when re-posted.
         val named = (java.time.LocalDate.now().toEpochDay() + period.ordinal) % 2 == 0L
         val periodTitle = when (period) {
-            DayPeriod.MORNING -> "Morning brief"
-            DayPeriod.AFTERNOON -> "Good Afternoon"
-            DayPeriod.EVENING -> "Evening brief"
-            DayPeriod.NIGHT -> "Late night recap"
+            DayPeriod.MORNING -> tr("สรุปยามเช้า", "Morning brief")
+            DayPeriod.AFTERNOON -> tr("สวัสดีตอนบ่าย", "Good Afternoon")
+            DayPeriod.EVENING -> tr("สรุปยามเย็น", "Evening brief")
+            DayPeriod.NIGHT -> tr("ทบทวนก่อนนอน", "Late night recap")
         }
         val title = if (named) periodTitle else "Now Brief"
-        val subtitle = if (named) null else "Get today's highlight"
+        val subtitle = if (named) null else tr("รับไฮไลท์ของวันนี้", "Get today's highlight")
         val badgeRes = when {
             isMorning -> R.drawable.ic_now_brief_badge
             !isDay -> R.drawable.ic_now_brief_badge_evening

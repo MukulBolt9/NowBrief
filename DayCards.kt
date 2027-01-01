@@ -1,5 +1,6 @@
 package com.kakao.taxi.ui.home
 
+import com.kakao.taxi.brief.tr
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -60,18 +61,18 @@ fun DayCards(
     }
 
     if (!health) GlassCard(isLight) {
-        val label = if (showTomorrow) "พรุ่งนี้" else "วันนี้"
-        Title("ตารางนัดหมาย$label")
+        val label = if (showTomorrow) tr("พรุ่งนี้", "Tomorrow") else tr("วันนี้", "Today")
+        Title(tr("ตารางนัดหมาย$label", "Schedule: $label"))
         val events = if (showTomorrow) data?.tomorrow else data?.events
         when {
             !context.canReadCalendar() -> TextButton(onClick = {
                 if (calendarDenied) context.startActivity(
                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))
                 ) else calendarLauncher.launch(Manifest.permission.READ_CALENDAR)
-            }) { Text(if (calendarDenied) "เปิดสิทธิ์ในการตั้งค่า" else "อนุญาตให้อ่านปฏิทิน") }
-            data == null -> Text("กำลังโหลด…")
-            events == null -> Text("อ่านปฏิทินไม่ได้")
-            events.isEmpty() -> Text("ไม่มีตารางนัดหมาย$label")
+            }) { Text(if (calendarDenied) tr("เปิดสิทธิ์ในการตั้งค่า", "Enable permission in Settings") else tr("อนุญาตให้อ่านปฏิทิน", "Allow calendar access")) }
+            data == null -> Text(tr("กำลังโหลด…", "Loading…"))
+            events == null -> Text(tr("อ่านปฏิทินไม่ได้", "Couldn't read the calendar"))
+            events.isEmpty() -> Text(tr("ไม่มีตารางนัดหมาย$label", "No events: $label"))
             else -> events.take(3).forEach {
                 Row(Modifier.padding(vertical = 4.dp)) {
                     Text(it.time, Modifier.width(64.dp), fontWeight = FontWeight.SemiBold)
@@ -82,33 +83,33 @@ fun DayCards(
     }
 
     if (health) GlassCard(isLight) {
-        Title("ข้อมูลสุขภาพ")
+        Title(tr("ข้อมูลสุขภาพ", "Health"))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Column(Modifier.weight(1f)) {
                 val steps = data?.steps
-                Text("ก้าววันนี้", fontSize = 13.sp)
+                Text(tr("ก้าววันนี้", "Steps today"), fontSize = 13.sp)
                 Text(steps?.let { "%,d".format(it) } ?: "–", fontSize = 28.sp, fontWeight = FontWeight.Light)
                 LinearProgressIndicator(
                     progress = { ((steps ?: 0L).toFloat() / STEP_GOAL).coerceIn(0f, 1f) },
                     modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 )
-                Text("เป้าหมาย %,d".format(STEP_GOAL), fontSize = 12.sp)
+                Text(tr("เป้าหมาย %,d", "Goal %,d").format(STEP_GOAL), fontSize = 12.sp)
             }
             Column(Modifier.weight(1f)) {
                 val sleep = data?.sleep
-                Text("การนอนเมื่อคืน", fontSize = 13.sp)
+                Text(tr("การนอนเมื่อคืน", "Last night's sleep"), fontSize = 13.sp)
                 Text(
-                    sleep?.let { "${it.toHours()} ชม. ${it.toMinutes() % 60} น." } ?: "–",
+                    sleep?.let { tr("${it.toHours()} ชม. ${it.toMinutes() % 60} น.", "${it.toHours()}h ${it.toMinutes() % 60}m") } ?: "–",
                     fontSize = 24.sp, fontWeight = FontWeight.Light,
                 )
             }
         }
         when {
-            !available -> Text("Health Connect ยังไม่พร้อมใช้งาน กรุณาติดตั้งหรืออัปเดต", fontSize = 12.sp)
+            !available -> Text(tr("Health Connect ยังไม่พร้อมใช้งาน กรุณาติดตั้งหรืออัปเดต", "Health Connect is unavailable. Install or update it."), fontSize = 12.sp)
             !healthGranted -> TextButton(onClick = {
                 if (healthDenied) context.startActivity(Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS))
                 else healthLauncher.launch(HEALTH_PERMISSIONS)
-            }) { Text(if (healthDenied) "เปิดการตั้งค่า Health Connect" else "เชื่อมต่อ Health Connect") }
+            }) { Text(if (healthDenied) tr("เปิดการตั้งค่า Health Connect", "Open Health Connect settings") else tr("เชื่อมต่อ Health Connect", "Connect Health Connect")) }
         }
     }
 }

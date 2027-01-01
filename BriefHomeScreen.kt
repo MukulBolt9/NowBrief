@@ -1,5 +1,6 @@
 package com.kakao.taxi.ui.home
 
+import com.kakao.taxi.brief.tr
 import com.kakao.taxi.brief.readNickname
 import android.app.Activity
 import androidx.compose.animation.animateColorAsState
@@ -110,11 +111,11 @@ fun BriefHomeScreen(
         music = MusicState.Loading
         music = try {
             spotify.pickFor(period)?.let(MusicState::Picked)
-                ?: MusicState.Message("ยังไม่มีเพลงแนะนำ ลองเล่นเพลงใน Spotify ก่อน")
+                ?: MusicState.Message(tr("ยังไม่มีเพลงแนะนำ ลองเล่นเพลงใน Spotify ก่อน", "No suggestions yet. Play something in Spotify first."))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            MusicState.Message(e.message ?: "เชื่อมต่อ Spotify ไม่ได้")
+            MusicState.Message(e.message ?: tr("เชื่อมต่อ Spotify ไม่ได้", "Couldn't connect to Spotify"))
         }
     }
 
@@ -166,11 +167,11 @@ fun BriefHomeScreen(
                             }
                         } else {
                             IconButton(onClick = { onRefresh(); musicRequest++ }) {
-                                Icon(Icons.Filled.Refresh, "รีเฟรช")
+                                Icon(Icons.Filled.Refresh, tr("รีเฟรช", "Refresh"))
                             }
                         }
                         if (!locked) IconButton(onClick = onOpenSettings) {
-                            Icon(Icons.Filled.Settings, "ตั้งค่า")
+                            Icon(Icons.Filled.Settings, tr("ตั้งค่า", "Settings"))
                         }
                     }
 
@@ -193,13 +194,13 @@ fun BriefHomeScreen(
                             )
                         }
                         Text(
-                            today.format(DateTimeFormatter.ofPattern("EEEEที่ d MMMM", java.util.Locale("th", "TH"))),
+                            today.format(DateTimeFormatter.ofPattern(tr("EEEEที่ d MMMM", "EEEE, d MMMM"), java.util.Locale(tr("th", "en")))),
                             fontSize = 16.sp,
                             color = ink.copy(alpha = 0.7f),
                         )
                     }
 
-                    state.error?.let { GlassCard(style.isLight) { Text("รีเฟรชไม่สำเร็จ: $it", fontSize = 14.sp) } }
+                    state.error?.let { GlassCard(style.isLight) { Text(tr("รีเฟรชไม่สำเร็จ: $it", "Refresh failed: $it"), fontSize = 14.sp) } }
 
                     AlertCards(state.weather.temperature.takeIf { state.weather.isAvailable }, style.isLight, state.lastUpdated)
 
@@ -240,6 +241,7 @@ fun BriefHomeScreen(
                         }
                     }
 
+                    LanguageSwitch()
                     CardOrderEditor(shown, saved.isNotEmpty(), style.isLight) { cardOrder.value = it }
 
                     Spacer(Modifier.height(16.dp))

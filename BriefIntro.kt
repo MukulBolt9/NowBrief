@@ -1,5 +1,6 @@
 package com.kakao.taxi.ui.home
 
+import com.kakao.taxi.brief.tr
 import android.icu.text.BreakIterator
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -85,7 +86,7 @@ fun BriefIntro(onStart: () -> Unit) {
             ),
         )
         Spacer(Modifier.height(12.dp))
-        Text(typed("รับข้อมูลสรุปแบบส่วนตัวที่เปลี่ยนแปลงตลอดทั้งวัน", body.value),
+        Text(typed(tr("รับข้อมูลสรุปแบบส่วนตัวที่เปลี่ยนแปลงตลอดทั้งวัน", "A personal brief that changes throughout the day"), body.value),
             color = ink, fontSize = 17.sp)
         Spacer(Modifier.weight(3f))
         Button(
@@ -93,7 +94,7 @@ fun BriefIntro(onStart: () -> Unit) {
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xD9FFFFFF), contentColor = ink),
             enabled = button.value > 0f,
             modifier = Modifier.alpha(button.value).align(Alignment.CenterHorizontally).fillMaxWidth(0.65f).height(52.dp),
-        ) { Text("เริ่ม Now brief") }
+        ) { Text(tr("เริ่ม Now brief", "Start Now brief")) }
     }
 }
 

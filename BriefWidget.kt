@@ -1,5 +1,6 @@
 package com.kakao.taxi.widget
 
+import com.kakao.taxi.brief.tr
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -35,10 +36,11 @@ class BriefWidget : AppWidgetProvider() {
             val today = LocalDate.now(BANGKOK)
             // Yesterday's saved weather and plans must not look like today's.
             val fresh = prefs(context).getString("day", null) == today.toString()
+            setTextViewText(R.id.widget_start, tr("เริ่ม Now brief", "Start Now brief"))
             setImageViewResource(R.id.widget_badge, period.badge())
             setTextViewText(R.id.widget_greeting, period.greeting)
             setTextViewText(R.id.widget_weather, if (fresh) prefs(context).getString("weather", "") else "")
-            setTextViewText(R.id.widget_line, if (fresh) prefs(context).getString("line", "") else "รับข้อมูลสรุปส่วนตัวของวันนี้")
+            setTextViewText(R.id.widget_line, if (fresh) prefs(context).getString("line", "") else tr("รับข้อมูลสรุปส่วนตัวของวันนี้", "Get today's personal brief"))
             context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
                 setOnClickPendingIntent(R.id.widget_root,
                     PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE))

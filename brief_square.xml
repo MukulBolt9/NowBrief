@@ -2,5 +2,5 @@
     <ImageView android:id="@+id/widget_badge" android:layout_width="40dp" android:layout_height="40dp" android:src="@drawable/ic_now_brief_badge_teal" android:contentDescription="Now brief" />
     <Space android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#17181C" android:textSize="16sp" android:text="Now brief" android:textStyle="bold" />
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#17181C" android:textSize="13sp" android:text="รับไฮไลท์ของวันนี้" android:maxLines="2" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#17181C" android:textSize="13sp" android:id="@+id/widget_sub" android:text="รับไฮไลท์ของวันนี้" android:maxLines="2" />
 </LinearLayout>

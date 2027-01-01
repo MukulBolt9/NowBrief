@@ -1,5 +1,6 @@
 package com.kakao.taxi.ui.home
 
+import com.kakao.taxi.brief.tr
 import android.content.Context
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Text
@@ -9,9 +10,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 
-private val NAMES = linkedMapOf(
-    "weather" to "อากาศ", "calendar" to "ตารางนัดหมาย", "health" to "ข้อมูลสุขภาพ",
-    "energy" to "คะแนนพลังงาน", "music" to "เพลงตามอารมณ์", "summary" to "สรุปและข่าว",
+private val NAMES: Map<String, String> get() = linkedMapOf(
+    "weather" to tr("อากาศ", "Weather"), "calendar" to tr("ตารางนัดหมาย", "Schedule"),
+    "health" to tr("ข้อมูลสุขภาพ", "Health"), "energy" to tr("คะแนนพลังงาน", "Energy Score"),
+    "music" to tr("เพลงตามอารมณ์", "Music"), "summary" to tr("สรุปและข่าว", "Brief and news"),
 )
 
 /** The order the user chose. Empty means "follow the time of day". */
@@ -34,7 +36,7 @@ fun rememberCardOrder(): MutableState<List<String>> {
 fun CardOrderEditor(order: List<String>, custom: Boolean, isLight: Boolean, onChange: (List<String>) -> Unit) {
     var editing by remember { mutableStateOf(false) }
     TextButton(onClick = { editing = !editing }) {
-        Text(if (editing) "เสร็จแล้ว" else "จัดเรียงการ์ด")
+        Text(if (editing) tr("เสร็จแล้ว", "Done") else tr("จัดเรียงการ์ด", "Reorder cards"))
     }
     if (!editing) return
     fun move(from: Int, to: Int) =
@@ -47,6 +49,6 @@ fun CardOrderEditor(order: List<String>, custom: Boolean, isLight: Boolean, onCh
                 TextButton(onClick = { move(i, i + 1) }, enabled = i < order.lastIndex) { Text("▼") }
             }
         }
-        if (custom) TextButton(onClick = { onChange(emptyList()) }) { Text("กลับไปเรียงตามช่วงเวลา") }
+        if (custom) TextButton(onClick = { onChange(emptyList()) }) { Text(tr("กลับไปเรียงตามช่วงเวลา", "Follow time of day again")) }
     }
 }

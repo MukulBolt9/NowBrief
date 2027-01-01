@@ -66,9 +66,9 @@ private fun Context.eventsOn(offset: Long): List<Event>? {
                 while (c.moveToNext()) {
                     val allDay = c.getInt(3) == 1
                     if (!allDay && c.getLong(1) <= System.currentTimeMillis()) continue
-                    val time = if (allDay) "ทั้งวัน"
+                    val time = if (allDay) tr("ทั้งวัน", "All day")
                     else Instant.ofEpochMilli(c.getLong(0)).atZone(BANGKOK).format(format)
-                    add(Event(time, c.getString(2) ?: "(ไม่มีชื่อ)"))
+                    add(Event(time, c.getString(2) ?: tr("(ไม่มีชื่อ)", "(No title)")))
                 }
             }
         }
