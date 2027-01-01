@@ -33,9 +33,11 @@ fun rememberCardOrder(): MutableState<List<String>> {
 }
 
 @Composable
-fun CardOrderEditor(order: List<String>, custom: Boolean, isLight: Boolean, onChange: (List<String>) -> Unit) {
-    var editing by remember { mutableStateOf(false) }
-    TextButton(onClick = { editing = !editing }) {
+fun CardOrderEditor(
+    order: List<String>, custom: Boolean, isLight: Boolean,
+    editing: Boolean, onEditingChange: (Boolean) -> Unit, onChange: (List<String>) -> Unit,
+) {
+    TextButton(onClick = { onEditingChange(!editing) }) {
         Text(if (editing) tr("เสร็จแล้ว", "Done") else tr("จัดเรียงการ์ด", "Reorder cards"))
     }
     if (!editing) return

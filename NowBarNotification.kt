@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.IconCompat
 import androidx.core.graphics.drawable.toBitmap
 import com.kakao.taxi.NowBriefActivity
 import com.kakao.taxi.R
@@ -70,25 +71,34 @@ object NowBarNotification {
         }
         val title = if (named) periodTitle else "Now Brief"
         val subtitle = if (named) null else tr("รับไฮไลท์ของวันนี้", "Get today's highlight")
+        // The morning and late-night "Now Brief" looks use the sparkle logo instead of the sun.
+        val sparkle = !named && (isMorning || period == DayPeriod.NIGHT)
         val badgeRes = when {
-            isMorning -> R.drawable.ic_now_brief_badge
-            !isDay -> R.drawable.ic_now_brief_badge_evening
-            else -> R.drawable.ic_now_brief_badge_teal
+            sparkle -> R.drawable.ic_nb_sparkle
+            isMorning -> R.drawable.ic_nb_morning
+            !isDay -> R.drawable.ic_nb_evening
+            else -> R.drawable.ic_nb_afternoon
         }
         // A bitmap keeps the gradient colours; it is also set as the large icon.
         val badgeBitmap = ContextCompat.getDrawable(context, badgeRes)!!.toBitmap(192, 192)
         val badge = Icon.createWithBitmap(badgeBitmap)
         builder.setLargeIcon(badgeBitmap)
-        val bgColor = when {
-            isMorning -> 0xFF3D5A66.toInt()
-            isDay -> 0xFF6E9E62.toInt()
-            period == DayPeriod.NIGHT -> 0xFF4557B5.toInt()
-            else -> 0xFFA97BD1.toInt()
+        // One UI draws the app icon by default. Offer the badge as the small icon too, and ask
+        // for it to be shown (together with "android.showSmallIcon" below).
+        builder.setSmallIcon(IconCompat.createWithBitmap(badgeBitmap))
+        // One colour per look, taken from the middle of each pill in the reference picture.
+        // The Now Bar accepts a single solid colour, not a gradient.
+        val bgColor = when (period) {
+            DayPeriod.MORNING -> if (named) 0xFF69C6E5.toInt() else 0xFF5A90BC.toInt()
+            DayPeriod.AFTERNOON -> if (named) 0xFF9CA878.toInt() else 0xFF8BA878.toInt()
+            DayPeriod.EVENING -> if (named) 0xFF9E89CE.toInt() else 0xFFA88AC8.toInt()
+            DayPeriod.NIGHT -> if (named) 0xFF4661BC.toInt() else 0xFFBABFC3.toInt()
         }
         builder.setColor(bgColor)
         builder.setContentTitle(title).setContentText(subtitle)
         val extras = Bundle().apply {
             putInt("android.ongoingActivityNoti.style", 1)
+            putBoolean("android.showSmallIcon", true)
             putString("android.ongoingActivityNoti.primaryInfo", title)
             subtitle?.let { putString("android.ongoingActivityNoti.secondaryInfo", it) }
             putString("android.ongoingActivityNoti.nowbarPrimaryInfo", title)

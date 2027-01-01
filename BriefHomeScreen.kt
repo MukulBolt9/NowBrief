@@ -1,7 +1,6 @@
 package com.kakao.taxi.ui.home
 
 import com.kakao.taxi.brief.tr
-import com.kakao.taxi.brief.readNickname
 import android.app.Activity
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -61,6 +60,13 @@ import com.kakao.taxi.data.repository.NowBriefRepository
 import com.kakao.taxi.data.spotify.SpotifyRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.draw.alpha
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.Animatable
 import org.koin.compose.koinInject
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -76,7 +82,7 @@ private data class PeriodStyle(
 
 private fun styleFor(period: DayPeriod) = when (period) {
     DayPeriod.MORNING -> PeriodStyle(Color(0xFFFFD9B8), Color(0xFFFFE8C2), Color(0xFFFFF6E9), Color(0xFFB4541A), true)
-    DayPeriod.AFTERNOON -> PeriodStyle(Color(0xFFB9DCF8), Color(0xFFD6EBFB), Color(0xFFF1F8FE), Color(0xFF1B62A8), true)
+    DayPeriod.AFTERNOON -> PeriodStyle(Color(0xFF8DBFEA), Color(0xFFD5E8E6), Color(0xFFF4F1DA), Color(0xFF1B62A8), true)
     DayPeriod.EVENING -> PeriodStyle(Color(0xFF2B2A63), Color(0xFF4A3B7C), Color(0xFF6B4E8E), Color(0xFFCFC0FF), false)
     DayPeriod.NIGHT -> PeriodStyle(Color(0xFF070B16), Color(0xFF0F172A), Color(0xFF1E293B), Color(0xFF9DB8E8), false)
 }
@@ -121,9 +127,25 @@ fun BriefHomeScreen(
 
     val cardOrder = rememberCardOrder()
     val nameContext = androidx.compose.ui.platform.LocalContext.current
-    val nickname by androidx.compose.runtime.produceState<String?>(null, state.lastUpdated) {
-        value = nameContext.readNickname()
+    // Each visit: the greeting types itself in, turns from gold to ink, then the rest appears.
+    val typing = remember { Animatable(0f) }
+    val settle = remember { Animatable(0f) }
+    var revealed by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        typing.animateTo(1f, tween(900, easing = LinearEasing))
+        revealed = true
+        settle.animateTo(1f, tween(500))
     }
+    var editingCards by remember { mutableStateOf(false) }
+    val askPrefs = remember { nameContext.getSharedPreferences("intro", android.content.Context.MODE_PRIVATE) }
+    var askCustomise by remember { mutableStateOf(!askPrefs.getBoolean("customise_answered", false)) }
+    fun answerCustomise() {
+        askCustomise = false
+        askPrefs.edit().putBoolean("customise_answered", true).apply()
+    }
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+
     val style = styleFor(period)
     val locked = rememberDeviceLocked()
     val top by animateColorAsState(style.top, tween(1200), label = "top")
@@ -156,95 +178,119 @@ fun BriefHomeScreen(
                         .fillMaxSize()
                         .statusBarsPadding()
                         .navigationBarsPadding()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(scroll)
                         .padding(horizontal = 20.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(20.dp),
                 ) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        if (state.isLoading) {
-                            Box(Modifier.size(48.dp), Alignment.Center) {
-                                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                            }
-                        } else {
-                            IconButton(onClick = { onRefresh(); musicRequest++ }) {
-                                Icon(Icons.Filled.Refresh, tr("รีเฟรช", "Refresh"))
-                            }
-                        }
-                        if (!locked) IconButton(onClick = onOpenSettings) {
-                            Icon(Icons.Filled.Settings, tr("ตั้งค่า", "Settings"))
-                        }
-                    }
-
                     // 1) Greeting
-                    Column(Modifier.padding(horizontal = 4.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                period.greeting + (nickname?.let { ", $it" } ?: ""),
-                                fontSize = 36.sp,
-                                lineHeight = 42.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.weight(1f, fill = false),
-                            )
-                            Spacer(Modifier.width(10.dp))
-                            Icon(
-                                painterResource(R.drawable.ic_galaxy_sparkle),
-                                contentDescription = "Galaxy AI",
-                                tint = style.accent,
-                                modifier = Modifier.size(24.dp),
+                    Column(Modifier.padding(start = 4.dp, end = 4.dp, top = 40.dp)) {
+                        Twinkle(Modifier.size(30.dp).alpha(1f - settle.value))
+                        val gold = Color(0xFFF2A65A)
+                        Text(
+                            typed(period.greeting, typing.value),
+                            style = TextStyle(
+                                brush = Brush.linearGradient(listOf(
+                                    lerp(gold, ink, settle.value),
+                                    lerp(Color(0xFF55C08A), ink, settle.value),
+                                    lerp(gold, ink, settle.value),
+                                )),
+                                fontSize = 34.sp, lineHeight = 44.sp, fontWeight = FontWeight.Bold,
+                            ),
+                        )
+                        Text(tr("ขอให้คุณมีความรู้สึกดีๆ ในวันนี้!", "Wishing you a good day!"), fontSize = 16.sp)
+                    }
+
+                    if (revealed) {
+                        Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                        if (askCustomise) Column {
+                            CustomiseCard(
+                                style.isLight,
+                                onStart = {
+                                    answerCustomise()
+                                    editingCards = true
+                                    // The editor sits at the end of the list.
+                                    scope.launch {
+                                        delay(100)
+                                        scroll.animateScrollTo(scroll.maxValue)
+                                    }
+                                },
+                                onLater = ::answerCustomise,
                             )
                         }
-                        Text(
-                            today.format(DateTimeFormatter.ofPattern(tr("EEEEที่ d MMMM", "EEEE, d MMMM"), java.util.Locale(tr("th", "en")))),
-                            fontSize = 16.sp,
-                            color = ink.copy(alpha = 0.7f),
+
+                        state.error?.let { GlassCard(style.isLight) { Text(tr("รีเฟรชไม่สำเร็จ: $it", "Refresh failed: $it"), fontSize = 14.sp) } }
+
+                        AlertCards(state.weather.temperature.takeIf { state.weather.isAvailable }, style.isLight, state.lastUpdated)
+
+                        // Card order follows the time of day; late at night "today" is already the new day.
+                        val hour = java.time.LocalTime.now(com.kakao.taxi.brief.BANGKOK).hour
+                        val showTomorrow = hour >= 18
+                        val order = when (period) {
+                            DayPeriod.MORNING -> listOf("weather", "calendar", "health", "music", "summary")
+                            DayPeriod.AFTERNOON -> listOf("calendar", "weather", "summary", "health", "music")
+                            else -> listOf("health", "music", "calendar", "summary", "weather")
+                        }
+                        val saved = cardOrder.value
+                        val shown = if (saved.isEmpty()) {
+                            order.toMutableList().apply { add(indexOf("health") + 1, "energy") }
+                        } else saved
+                        shown.forEach { card ->
+                            key(card) {
+                                when (card) {
+                                    "energy" -> EnergyCard(style.isLight, state.lastUpdated)
+                                    "weather" -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        WeatherCard(state.weather, state.isLoading, style.isLight) { onOpenDetails(1) }
+                                        if (state.weather.isAvailable) {
+                                            HourlyCard { onOpenDetails(1) }
+                                            Column { WeekCard { onOpenDetails(1) } }
+                                        }
+                                    }
+                                    "music" -> MusicPickCard(
+                            connected = connected,
+                            spotify = music,
+                            suggestion = state.summary.music,
+                            isLight = style.isLight,
                         )
-                    }
-
-                    state.error?.let { GlassCard(style.isLight) { Text(tr("รีเฟรชไม่สำเร็จ: $it", "Refresh failed: $it"), fontSize = 14.sp) } }
-
-                    AlertCards(state.weather.temperature.takeIf { state.weather.isAvailable }, style.isLight, state.lastUpdated)
-
-                    // Card order follows the time of day; late at night "today" is already the new day.
-                    val hour = java.time.LocalTime.now(com.kakao.taxi.brief.BANGKOK).hour
-                    val showTomorrow = hour >= 18
-                    val order = when (period) {
-                        DayPeriod.MORNING -> listOf("weather", "calendar", "health", "music", "summary")
-                        DayPeriod.AFTERNOON -> listOf("calendar", "weather", "summary", "health", "music")
-                        else -> listOf("health", "music", "calendar", "summary", "weather")
-                    }
-                    val saved = cardOrder.value
-                    val shown = if (saved.isEmpty()) {
-                        order.toMutableList().apply { add(indexOf("health") + 1, "energy") }
-                    } else saved
-                    shown.forEach { card ->
-                        key(card) {
-                            when (card) {
-                                "energy" -> EnergyCard(style.isLight, state.lastUpdated)
-                                "weather" -> WeatherCard(state.weather, state.isLoading, style.isLight) { onOpenDetails(1) }
-                                "music" -> MusicPickCard(
-                        connected = connected,
-                        spotify = music,
-                        suggestion = state.summary.music,
-                        isLight = style.isLight,
-                    )
-                                "calendar" -> DayCards(style.isLight, state.lastUpdated, onRefresh, health = false, showTomorrow = showTomorrow)
-                                "health" -> DayCards(style.isLight, state.lastUpdated, onRefresh, health = true)
-                                "summary" -> SummaryNewsCard(
-                        summary = state.summary,
-                        news = state.news,
-                        hasGeminiKey = settings.geminiApiKey.isNotBlank(),
-                        isLight = style.isLight,
-                        onOpenSummary = { onOpenDetails(0) },
-                        onOpenNews = { onOpenDetails(2) },
-                    )
+                                    "calendar" -> DayCards(style.isLight, state.lastUpdated, onRefresh, health = false, showTomorrow = showTomorrow)
+                                    "health" -> DayCards(style.isLight, state.lastUpdated, onRefresh, health = true)
+                                    "summary" -> SummaryNewsCard(
+                            summary = state.summary,
+                            news = state.news,
+                            hasGeminiKey = settings.geminiApiKey.isNotBlank(),
+                            isLight = style.isLight,
+                            onOpenSummary = { onOpenDetails(0) },
+                            onOpenNews = { onOpenDetails(2) },
+                        )
+                                }
                             }
                         }
-                    }
+
+                        // Not while locked, so that whoever holds the phone cannot change it.
+                    if (!locked) Column { LockScreenCard(style.isLight) }
 
                     LanguageSwitch()
-                    CardOrderEditor(shown, saved.isNotEmpty(), style.isLight) { cardOrder.value = it }
+                        CardOrderEditor(shown, saved.isNotEmpty(), style.isLight, editingCards, { editingCards = it }) {
+                            cardOrder.value = it
+                        }
 
-                    Spacer(Modifier.height(16.dp))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            if (state.isLoading) {
+                                Box(Modifier.size(48.dp), Alignment.Center) {
+                                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                                }
+                            } else {
+                                IconButton(onClick = { onRefresh(); musicRequest++ }) {
+                                    Icon(Icons.Filled.Refresh, tr("รีเฟรช", "Refresh"))
+                                }
+                            }
+                            if (!locked) IconButton(onClick = onOpenSettings) {
+                                Icon(Icons.Filled.Settings, tr("ตั้งค่า", "Settings"))
+                            }
+                        }
+
+                        Spacer(Modifier.height(16.dp))
+                        }
+                    }
                 }
             }
         }

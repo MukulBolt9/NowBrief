@@ -588,8 +588,9 @@ Respond ONLY with valid JSON (no markdown):
                       "latitude=$lat&longitude=$lon" +
                       "&current=is_day,temperature_2m,relative_humidity_2m,apparent_temperature," +
                       "weather_code,wind_speed_10m,precipitation_probability,uv_index,visibility" +
-                      "&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1" +
-                      "&hourly=precipitation_probability&forecast_hours=24"
+                      "&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max" +
+                      "&timezone=auto&forecast_days=7" +
+                      "&hourly=precipitation_probability,temperature_2m,weather_code&forecast_hours=24"
             val json    = JSONObject(httpGet(url))
             val current = json.getJSONObject("current")
             val daily   = json.getJSONObject("daily")
@@ -624,7 +625,24 @@ Respond ONLY with valid JSON (no markdown):
                 val rain = h.getJSONArray("precipitation_probability")
                 com.kakao.taxi.brief.RainForecast.hours =
                     (0 until times.length()).associate { times.getString(it) to rain.optInt(it, 0) }
+                val temps = h.getJSONArray("temperature_2m")
+                val codes = h.getJSONArray("weather_code")
+                com.kakao.taxi.brief.Forecast.hours = (0 until times.length()).map {
+                    com.kakao.taxi.brief.HourForecast(times.getString(it), temps.optDouble(it, 0.0), codes.optInt(it, 0))
+                }
             }
+
+            val dates = daily.getJSONArray("time")
+            com.kakao.taxi.brief.Forecast.days = (0 until dates.length()).map {
+                com.kakao.taxi.brief.DayForecast(
+                    date = dates.getString(it),
+                    code = daily.getJSONArray("weather_code").optInt(it, 0),
+                    rain = daily.getJSONArray("precipitation_probability_max").optInt(it, 0),
+                    high = daily.getJSONArray("temperature_2m_max").optDouble(it, 0.0),
+                    low = daily.getJSONArray("temperature_2m_min").optDouble(it, 0.0),
+                )
+            }
+            com.kakao.taxi.brief.Forecast.sunset = daily.getJSONArray("sunset").getString(0)
 
             WeatherData(
                 condition         = condition,

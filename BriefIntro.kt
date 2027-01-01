@@ -50,7 +50,7 @@ fun BriefIntro(onStart: () -> Unit) {
     LaunchedEffect(Unit) {
         if (activity == null) return@LaunchedEffect
         name = activity.readNickname()
-        if (name == null) {
+        if (name == null && !activity.isKeyguardUp()) {
             requestEnergyPermission(activity)
             name = activity.readNickname()
         }
@@ -71,7 +71,7 @@ fun BriefIntro(onStart: () -> Unit) {
             .safeDrawingPadding().padding(24.dp),
     ) {
         Spacer(Modifier.weight(1f))
-        Twinkle(Modifier.size(34.dp).alpha(1f - body.value * 0.5f))
+        Twinkle(Modifier.size(34.dp).alpha(1f - button.value))
         Spacer(Modifier.height(8.dp))
         val greeting = period.greeting + (name?.let { ",\n$it" } ?: "") + " ☀️"
         Text(
@@ -100,7 +100,7 @@ fun BriefIntro(onStart: () -> Unit) {
 
 /** Reveals [text] letter by letter. Hidden letters still take space, so nothing jumps, and
  *  Thai vowels and tone marks stay with their consonant. */
-private fun typed(text: String, fraction: Float): AnnotatedString {
+internal fun typed(text: String, fraction: Float): AnnotatedString {
     val breaks = BreakIterator.getCharacterInstance().apply { setText(text) }
     val wanted = (text.length * fraction).toInt()
     val end = if (wanted >= text.length) text.length else breaks.preceding(wanted + 1).coerceAtLeast(0)
@@ -112,7 +112,7 @@ private fun typed(text: String, fraction: Float): AnnotatedString {
 
 /** Our own sparkle: one soft star with a small companion, gently pulsing. */
 @Composable
-private fun Twinkle(modifier: Modifier) {
+internal fun Twinkle(modifier: Modifier) {
     val beat by rememberInfiniteTransition(label = "twinkle").animateFloat(
         initialValue = 0f, targetValue = 1f,
         animationSpec = infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "beat",
